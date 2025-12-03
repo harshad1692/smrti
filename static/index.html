@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LLM WhatsApp Chatbot</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- Header -->
+    <div class="header">
+        <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" class="bot-avatar">
+        <span class="bot-name">AI Assistant</span>
+    </div>
+
+    <!-- Chat area -->
+    <div id="chat-window" class="chat-window"></div>
+
+    <!-- Input bar -->
+    <div class="input-bar">
+        <input id="chat-input" type="text" placeholder="Type a message…" onkeydown="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()">➤</button>
+    </div>
+
+</div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
