@@ -1,48 +1,146 @@
 # smrti
-A simple command-line chatbot built with OpenAI’s GPT models (gpt-5-nano, gpt-4o, gpt-4o-8k). Users can interact with the bot in a terminal. The chatbot supports conversation memory and allows secure handling of the OpenAI API key.
+A beautiful WhatsApp-like chat UI powered by a local LLM (HuggingFace Transformers) and a FastAPI backend.
 
-Features
-    Interactive CLI chatbot experience.
-    Conversation memory (previous messages are remembered).
-    Supports multiple GPT models.
-    Secure API key handling via environment variable or .env file.
+This project lets you chat with any LLM locally using a frontend that looks and feels like WhatsApp.
 
-Requirements
-    Python 3.10 or above
-    OpenAI account & API key
+🚀 Features
+✅ WhatsApp-style UI
+
+Chat bubbles (green + white)
+
+Message timestamps
+
+Rounded input field
+
+Floating send button
+
+WhatsApp wallpaper inside chat window
+
+Mobile-friendly layout
+
+✅ Local LLM Integration
+
+Uses HuggingFace Transformers
+
+Loads models like Phi-3, Llama, Mistral, Gemma, etc.
+
+Fully offline — no API keys required
+
+✅ FastAPI Backend
+
+Clean REST API (POST /chat)
+
+Serves UI + static assets
+
+Shared model instance for performance
+
+✅ CLI Chatbot Included
+
+Chat via terminal with streaming typing effect.
+
+🗂 Project Structure
+chatbot/
+│
+├── app.py                 # FastAPI backend
+├── model_loader.py        # Loads the HuggingFace LLM once
+├── cli_chat.py            # Optional CLI chatbot
+│
+└── static/
+      ├── index.html       # WhatsApp-style frontend
+      ├── style.css        # UI styling + wallpaper support
+      ├── script.js        # Frontend logic
+      └── wallpaper.png    # WhatsApp-style background
+
+🧰 Requirements
 
 Install dependencies:
-    pip install -r requirements.txt
 
-Setup
-1. Using Environment Variable (Recommended)
-Set your API key in your system environment:
-Mac/Linux:
-export OPENAI_API_KEY="your_api_key_here"
-Windows (CMD):
-set OPENAI_API_KEY="your_api_key_here"
-Then run the chatbot:
-python chatbot.py
+pip install fastapi uvicorn transformers accelerate colorama
 
-2. Using a .env File
-Create a file named .env in the project folder:
-OPENAI_API_KEY=your_api_key_here
-The chatbot will automatically read the API key using python-dotenv.
 
-3. Runtime Input
-If the environment variable or .env is not set, the chatbot will prompt:
-Enter your OpenAI API key: 
+⚙️ Setup Instructions
+1️⃣ Clone project
+git clone <your_repo>
+cd smrti
 
-Usage
-    python chatbot.py
-    Example interaction:
-    🤖 Chatbot CLI (type 'exit' to quit)
+2️⃣ Add WhatsApp wallpaper
 
-    you: Hello!
-    chatbot: Hi there! How can I help you today?
+Save wallpaper.png inside:
 
-    you: Tell me a joke
-    chatbot: Why did the computer go to the doctor? Because it caught a virus! 😄
+static/wallpaper.png
 
-    you: exit
-    chatbot: Goodbye! 👋
+3️⃣ Set your model
+
+Edit model_loader.py:
+
+MODEL_NAME = "microsoft/phi-3-mini-4k-instruct"
+
+
+You can use any model from HuggingFace.
+
+▶️ Run the Backend
+python app.py
+
+
+You should see:
+
+Model loaded successfully.
+Uvicorn running at http://0.0.0.0:8000
+
+
+Now open:
+
+👉 http://localhost:8000
+
+Your WhatsApp-style chat UI is ready!
+
+💬 Chat Using CLI (Optional)
+python cli_chat.py
+
+
+This also uses the same model.
+
+🧠 How It Works
+Frontend
+
+Sends conversation history to /chat
+
+Renders WhatsApp-style bubbles
+
+Auto-scrolls
+
+Displays timestamps
+
+Backend
+
+Builds a prompt from messages
+
+Sends to model using .generate()
+
+Cleans hallucinated prefixes
+
+Returns only the assistant response
+
+Model
+
+Loaded once → shared across requests → fast inference.
+
+🖼 Screenshots
+
+(Add your own here)
+
+[ WhatsApp-style UI Home ]
+[ Chat view example ]
+[ CLI Chatbot example ]
+
+🛠 Customization
+Change wallpaper
+
+Replace:
+
+static/wallpaper.png
+
+
+Use any image:
+
+background: url('/static/wallpaper.png') repeat;
