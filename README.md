@@ -1,146 +1,134 @@
-# smrti
-A beautiful WhatsApp-like chat UI powered by a local LLM (HuggingFace Transformers) and a FastAPI backend.
+SMRTI is a local LLM-powered chatbot with a WhatsApp-like UI and enterprise-grade RAG (Retrieval Augmented Generation).
 
-This project lets you chat with any LLM locally using a frontend that looks and feels like WhatsApp.
+It allows you to:
 
-🚀 Features
-✅ WhatsApp-style UI
+Chat normally with an LLM
 
-Chat bubbles (green + white)
+Upload documents and query them using RAG
+
+Automatically fall back to LLM when documents are not relevant
+
+Clearly see whether a response came from LLM or RAG
+
+Built with FastAPI + HuggingFace Transformers + FAISS.
+
+✨ Key Features
+💬 Chat Experience
+
+WhatsApp-style chat bubbles
 
 Message timestamps
 
-Rounded input field
+✓ sent / ✓✓ delivered ticks
 
-Floating send button
+Auto-scroll to latest message
 
-WhatsApp wallpaper inside chat window
+Dark mode toggle
 
-Mobile-friendly layout
+📎 Document Support
 
-✅ Local LLM Integration
+Upload documents from UI using 📎 pin icon
 
-Uses HuggingFace Transformers
+Supported formats:
 
-Loads models like Phi-3, Llama, Mistral, Gemma, etc.
+.txt
 
-Fully offline — no API keys required
+.md
 
-✅ FastAPI Backend
+.pdf
 
-Clean REST API (POST /chat)
+.docx
 
-Serves UI + static assets
+Documents are auto-indexed for RAG
 
-Shared model instance for performance
+🧠 Smart RAG (Hallucination-Safe)
 
-✅ CLI Chatbot Included
+RAG ON / OFF toggle
 
-Chat via terminal with streaming typing effect.
+Strong semantic match only (high precision)
+
+If document is not relevant → automatic fallback to LLM
+
+No forced RAG answers
+
+Clear response source label:
+
+Source: RAG
+
+Source: LLM
+
+🎯 Accuracy Controls
+
+RAG responses → low temperature (0.2) for factual accuracy
+
+LLM chat → higher temperature (0.7) for better reasoning & fluency
+
+Long responses supported (up to 1024 tokens)
 
 🗂 Project Structure
-chatbot/
+smrti/
 │
 ├── app.py                 # FastAPI backend
-├── model_loader.py        # Loads the HuggingFace LLM once
-├── cli_chat.py            # Optional CLI chatbot
+├── model_loader.py        # LLM loader with dynamic temperature
+├── requirement.txt
+│
+├── rag/
+│   ├── ingest.py          # Document ingestion & indexing
+│   └── engine.py          # Vector search + strong match logic
+│
+├── data/                  # Uploaded documents
 │
 └── static/
-      ├── index.html       # WhatsApp-style frontend
-      ├── style.css        # UI styling + wallpaper support
-      ├── script.js        # Frontend logic
-      └── wallpaper.png    # WhatsApp-style background
+    ├── index.html         # WhatsApp-style UI
+    ├── script.js          # Frontend logic
+    ├── style.css          # Light/Dark theme + chat styling
+    └── wallpaper.png      # Chat background
 
-🧰 Requirements
+⚙️ Requirements
 
-Install dependencies:
+Python 3.9+
 
-pip install fastapi uvicorn transformers accelerate colorama
+macOS / Linux / Windows
 
+(Optional) Apple Silicon GPU (MPS supported)
 
-⚙️ Setup Instructions
-1️⃣ Clone project
-git clone <your_repo>
+📦 Installation
+1️⃣ Clone & enter project
 cd smrti
 
-2️⃣ Add WhatsApp wallpaper
+2️⃣ Create virtual environment (recommended)
+python3 -m venv venv
+source venv/bin/activate
 
-Save wallpaper.png inside:
+3️⃣ Install dependencies
+pip install -r requirement.txt
 
-static/wallpaper.png
+📚 Using RAG (Document Q&A)
+1️⃣ Add documents
 
-3️⃣ Set your model
+Upload files directly from UI 📎
 
-Edit model_loader.py:
+Or place files manually in:
 
-MODEL_NAME = "microsoft/phi-3-mini-4k-instruct"
+data/
+
+2️⃣ Build RAG index (required once or after doc changes)
+python rag/ingest.py
 
 
-You can use any model from HuggingFace.
+This creates:
 
-▶️ Run the Backend
+rag/index.faiss
+rag/store.pkl
+
+▶️ Run the Application
 python app.py
 
 
-You should see:
+Server starts at:
 
-Model loaded successfully.
-Uvicorn running at http://0.0.0.0:8000
+http://localhost:8000
 
 
-Now open:
-
+Open in browser:
 👉 http://localhost:8000
-
-Your WhatsApp-style chat UI is ready!
-
-💬 Chat Using CLI (Optional)
-python cli_chat.py
-
-
-This also uses the same model.
-
-🧠 How It Works
-Frontend
-
-Sends conversation history to /chat
-
-Renders WhatsApp-style bubbles
-
-Auto-scrolls
-
-Displays timestamps
-
-Backend
-
-Builds a prompt from messages
-
-Sends to model using .generate()
-
-Cleans hallucinated prefixes
-
-Returns only the assistant response
-
-Model
-
-Loaded once → shared across requests → fast inference.
-
-🖼 Screenshots
-
-(Add your own here)
-
-[ WhatsApp-style UI Home ]
-[ Chat view example ]
-[ CLI Chatbot example ]
-
-🛠 Customization
-Change wallpaper
-
-Replace:
-
-static/wallpaper.png
-
-
-Use any image:
-
-background: url('/static/wallpaper.png') repeat;

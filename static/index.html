@@ -1,27 +1,38 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>LLM WhatsApp Chatbot</title>
-    <link rel="stylesheet" href="/static/style.css">
+  <title>SMRTI Chat</title>
+  <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 
 <div class="app-container">
 
-    <!-- Header -->
-    <div class="header">
-        <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" class="bot-avatar">
-        <span class="bot-name">AI Assistant</span>
-    </div>
+<div class="header">AI Assistant</div>
 
-    <!-- Chat area -->
-    <div id="chat-window" class="chat-window"></div>
+<div class="top-controls">
+  <label class="switch">
+    <input type="checkbox" id="ragToggle">
+    <span class="slider"></span>
+  </label> RAG
 
-    <!-- Input bar -->
-    <div class="input-bar">
-        <input id="chat-input" type="text" placeholder="Type a message…" onkeydown="if(event.key==='Enter') sendMessage()">
-        <button onclick="sendMessage()">➤</button>
-    </div>
+  <label class="switch">
+    <input type="checkbox" id="darkToggle" onchange="toggleDark()">
+    <span class="slider"></span>
+  </label> Dark
+</div>
+
+<div id="chat-window" class="chat-window"></div>
+
+<div class="input-bar">
+  <label for="fileInput" class="attach-btn">📎</label>
+  <input type="file" id="fileInput" hidden onchange="uploadFile()">
+
+  <input id="chat-input" placeholder="Type a message…"
+         onkeydown="if(event.key==='Enter') sendMessage()">
+
+  <button onclick="sendMessage()">➤</button>
+</div>
 
 </div>
 

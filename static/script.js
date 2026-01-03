@@ -1,44 +1,66 @@
-let conversation = [
-    { role: "system", content: "You are a helpful assistant." }
-];
+let conversation = [{ role: "system", content: "You are a helpful assistant." }];
 
-function addMessage(text, sender) {
-    let chatWindow = document.getElementById("chat-window");
+function getTime() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
 
-    let bubble = document.createElement("div");
-    bubble.classList.add("msg");
-    bubble.classList.add(sender === "user" ? "user-msg" : "bot-msg");
+function autoScroll() {
+  let chat = document.getElementById("chat-window");
+  chat.scrollTop = chat.scrollHeight;
+}
 
-    // Add message text
-    bubble.innerHTML = text + `<span class="time">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>`;
+function addMessage(text, who, ticks="") {
+  let div = document.createElement("div");
+  div.className = "msg " + (who === "user" ? "user-msg" : "bot-msg");
 
-    chatWindow.appendChild(bubble);
-    chatWindow.scrollTop = chatWindow.scrollHeight;
+  div.innerHTML = `
+    <div>${text}</div>
+    <div class="msg-meta">
+      <span>${getTime()}</span> ${ticks}
+    </div>
+  `;
+
+  document.getElementById("chat-window").appendChild(div);
+  autoScroll();
 }
 
 async function sendMessage() {
-    let input = document.getElementById("chat-input");
-    let text = input.value.trim();
+  let input = document.getElementById("chat-input");
+  let msg = input.value.trim();
+  if (!msg) return;
 
-    if (!text) return;
+  addMessage(msg, "user", "✓");
+  conversation.push({ role: "user", content: msg });
+  input.value = "";
 
-    // Show user message
-    addMessage(text, "user");
+  let res = await fetch("/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      conversation,
+      rag_enabled: document.getElementById("ragToggle").checked
+    })
+  });
 
-    conversation.push({ role: "user", content: text });
-    input.value = "";
+  let data = await res.json();
 
-    // Call backend
-    let response = await fetch("/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ conversation })
-    });
+  addMessage(data.reply + "\n\nSource: " + data.source, "bot");
 
-    let data = await response.json();
-    let reply = data.reply;
+  let metas = document.querySelectorAll(".user-msg .msg-meta");
+  metas[metas.length - 1].innerHTML = `<span>${getTime()}</span> ✓✓`;
 
-    // Show bot message
-    addMessage(reply, "bot");
-    conversation.push({ role: "assistant", content: reply });
+  conversation.push({ role: "assistant", content: data.reply });
+}
+
+async function uploadFile() {
+  let f = document.getElementById("fileInput").files[0];
+  if (!f) return;
+  let fd = new FormData();
+  fd.append("file", f);
+  await fetch("/upload", { method: "POST", body: fd });
+  alert("File uploaded & indexed");
+}
+
+function toggleDark() {
+  document.body.classList.toggle("dark");
 }

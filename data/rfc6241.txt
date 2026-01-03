@@ -1,0 +1,229 @@
+RFC 6241 – NETCONF Protocol Detailed Reference
+==============================================
+
+1. Introduction
+----------------
+NETCONF (Network Configuration Protocol) is a protocol defined in RFC 6241.
+It provides mechanisms to install, manipulate, and delete configuration
+of network devices. NETCONF uses XML-based data encoding and runs over
+secure transport protocols such as SSH.
+
+NETCONF separates configuration data from operational data and provides
+transactional semantics, validation, and rollback mechanisms.
+
+Key design goals:
+- Clear separation of configuration and state data
+- Support for candidate configurations
+- Ability to validate configuration before applying
+- Support for partial configuration changes
+- Secure and reliable transport
+
+2. NETCONF Architecture
+------------------------
+NETCONF follows a client-server architecture.
+
+- NETCONF Client:
+  Initiates connections, sends RPC requests, and receives responses.
+
+- NETCONF Server:
+  Exposes configuration and state data, processes RPCs, and sends notifications.
+
+Communication is session-oriented. Each session is established over a secure
+transport and has a unique session-id.
+
+3. Transport Protocol
+----------------------
+RFC 6241 mandates SSH as the mandatory-to-implement transport.
+NETCONF messages are exchanged using an SSH subsystem.
+
+Default port: 830
+
+Each NETCONF message is framed using either:
+- End-of-message delimiter (]]>]]>)
+- Chunked framing (introduced later for extensibility)
+
+4. Datastores
+--------------
+NETCONF defines multiple datastores:
+
+- running:
+  The active configuration currently in use by the device.
+
+- candidate:
+  A writable configuration datastore that allows staging changes
+  before committing them.
+
+- startup:
+  Configuration loaded during device boot.
+
+- operational (state data):
+  Read-only data representing runtime state.
+
+Not all devices are required to support all datastores.
+
+5. Configuration Workflow
+--------------------------
+Typical workflow using candidate datastore:
+
+1. Lock candidate datastore
+2. Edit configuration using <edit-config>
+3. Validate configuration
+4. Commit configuration
+5. Unlock datastore
+
+This workflow ensures consistency and avoids partial configuration application.
+
+6. RPC Mechanism
+----------------
+All NETCONF operations are performed using RPCs.
+
+Each RPC consists of:
+- <rpc> element
+- message-id attribute
+- Operation payload
+
+The server responds with:
+- <rpc-reply>
+- Matching message-id
+
+RPCs are synchronous by default.
+
+7. Core NETCONF Operations
+---------------------------
+Key operations defined in RFC 6241 include:
+
+- <get>
+  Retrieves running configuration and/or state data.
+
+- <get-config>
+  Retrieves configuration data from a specific datastore.
+
+- <edit-config>
+  Modifies configuration data using operations like merge, replace, delete.
+
+- <copy-config>
+  Copies configuration data between datastores.
+
+- <delete-config>
+  Deletes a datastore.
+
+- <lock> / <unlock>
+  Prevents concurrent configuration changes.
+
+- <validate>
+  Checks configuration correctness before commit.
+
+- <commit>
+  Applies candidate configuration to running datastore.
+
+- <discard-changes>
+  Reverts candidate datastore to last committed state.
+
+8. Edit-Config Operations
+--------------------------
+Supported edit operations include:
+
+- merge:
+  Adds or updates configuration nodes.
+
+- replace:
+  Replaces target configuration completely.
+
+- create:
+  Creates configuration only if it does not exist.
+
+- delete:
+  Removes configuration.
+
+- remove:
+  Removes configuration if it exists.
+
+Operation behavior is defined by default-operation and explicit operation
+attributes.
+
+9. Error Handling
+------------------
+NETCONF defines structured error responses.
+
+Each <rpc-error> includes:
+- error-type
+- error-tag
+- error-severity
+- error-path
+- error-message
+- error-info (optional)
+
+Common error-tags:
+- invalid-value
+- missing-element
+- operation-not-supported
+- data-exists
+- data-missing
+
+Errors can be fatal or warning severity.
+
+10. Capabilities Exchange
+--------------------------
+During session establishment, both client and server exchange capabilities.
+
+Capabilities indicate:
+- Supported NETCONF versions
+- Supported datastores
+- Supported protocol extensions
+
+Capability exchange happens using the <hello> message.
+
+11. Notifications
+------------------
+NETCONF supports asynchronous notifications.
+
+Clients subscribe to event streams.
+Servers send <notification> messages when events occur.
+
+Notifications are sent outside of RPC-reply flow.
+
+12. Security Considerations
+----------------------------
+NETCONF relies on SSH for:
+- Authentication
+- Confidentiality
+- Integrity
+
+Access control is implementation-specific but typically role-based.
+
+Locking mechanisms prevent concurrent configuration conflicts.
+
+13. Transaction Semantics
+--------------------------
+NETCONF supports transactional configuration using:
+- Candidate datastore
+- Commit operation
+- Rollback via discard-changes
+
+This ensures atomicity and consistency.
+
+14. Extensibility
+------------------
+NETCONF is designed to be extensible via:
+- Capabilities
+- YANG models
+- Protocol extensions
+
+YANG defines the data model used by NETCONF.
+
+15. Typical Failure Scenarios
+------------------------------
+- Lock denied due to existing lock
+- Validation failure during commit
+- Incompatible capability negotiation
+- Transport session termination
+
+Clients must handle these gracefully.
+
+16. Summary
+------------
+RFC 6241 defines a robust, secure, and extensible configuration protocol.
+It is widely used in modern network management systems and forms the
+foundation for model-driven management.
+
+End of Document

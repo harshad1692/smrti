@@ -1,5 +1,11 @@
-transformers 
-accelerate 
-colorama
-uvicorn
 fastapi
+uvicorn
+transformers
+accelerate
+torch
+sentence-transformers
+faiss-cpu
+pypdf
+colorama
+python-docx
+python-multipart
